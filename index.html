@@ -8,7 +8,6 @@
 <title>오늘 저녁 뭐 먹지? | 룰렛</title>
 
 <style>
-
 * {
   box-sizing: border-box;
 }
@@ -26,8 +25,7 @@ body {
   margin: auto;
 }
 
-h1,
-p.intro {
+h1, .intro {
   text-align: center;
 }
 
@@ -40,7 +38,7 @@ h1 {
 }
 
 .card {
-  background: #fff;
+  background: white;
   border: 1px solid #edd9c6;
   border-radius: 18px;
   padding: 20px;
@@ -59,11 +57,9 @@ h1 {
   top: -10px;
   left: 50%;
   transform: translateX(-50%);
-
   border-left: 15px solid transparent;
   border-right: 15px solid transparent;
   border-top: 29px solid #493327;
-
   z-index: 1;
 }
 
@@ -118,13 +114,15 @@ input:focus-visible {
   margin-top: 15px;
 }
 
-.inputs {
+.inputs,
+.calc-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.inputs input {
+.inputs input,
+.calc-grid input {
   min-width: 0;
   flex: 1 1 145px;
   border: 1px solid #cdbba8;
@@ -137,6 +135,36 @@ input:focus-visible {
   flex: 0 1 110px;
 }
 
+.calc-grid {
+  align-items: end;
+}
+
+.calc-grid label {
+  flex: 1 1 150px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.calc-grid input {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+}
+
+.calc-result {
+  margin: 16px 0 0;
+  font-size: 23px;
+  font-weight: 800;
+  color: #9b4b2e;
+}
+
+.calc-help,
+.muted {
+  font-size: 13px;
+  color: #776a5f;
+}
+
 .menu-row {
   display: flex;
   align-items: center;
@@ -144,11 +172,6 @@ input:focus-visible {
   gap: 12px;
   border-bottom: 1px solid #eee6df;
   padding: 10px 0;
-}
-
-.muted {
-  font-size: 13px;
-  color: #776a5f;
 }
 
 #message {
@@ -175,7 +198,6 @@ h2 {
   font-size: 19px;
   margin: 0 0 15px;
 }
-
 </style>
 </head>
 
@@ -189,7 +211,7 @@ h2 {
   오늘 저녁은 룰렛으로 정해요!
 </p>
 
-<!-- 룰렛 -->
+<!-- 룰렛 영역 -->
 
 <section class="card center">
 
@@ -214,50 +236,87 @@ h2 {
     오늘의 메뉴를 뽑아보세요!
   </div>
 
+  <!-- 1/N 계산기 -->
+
+  <div class="card" style="text-align:left; margin-top:22px; box-shadow:none;">
+
+    <h2>🧮 1/N 계산기</h2>
+
+    <div class="calc-grid">
+
+      <label>
+        총 금액 (원)
+        <input
+          id="totalAmount"
+          type="number"
+          min="0"
+          max="1000000000000"
+          step="1"
+          placeholder="예: 35000">
+      </label>
+
+      <label>
+        인원 (명)
+        <input
+          id="peopleCount"
+          type="number"
+          min="1"
+          max="1000000"
+          step="1"
+          placeholder="예: 4">
+      </label>
+
+      <button id="calcBtn" type="button">
+        계산하기
+      </button>
+
+    </div>
+
+    <div id="calcResult" class="calc-result" aria-live="polite">
+      금액과 인원을 입력해 주세요.
+    </div>
+
+    <p class="calc-help">
+      1원 단위 올림으로 계산합니다.
+      올림으로 남는 금액은 별도로 표시해요.
+    </p>
+
+  </div>
+
 </section>
 
 <!-- 메뉴 관리 -->
 
 <section class="card">
 
-<h2>➕ 메뉴 관리</h2>
+  <h2>➕ 메뉴 관리</h2>
 
-<form id="menuForm" class="inputs">
+  <form id="menuForm" class="inputs">
 
-  <input
-    id="menuInput"
-    type="text"
-    maxlength="24"
-    placeholder="음식 이름 (예: 피자)"
-    aria-label="음식 이름"
-    required
-  >
+    <input
+      id="menuInput"
+      type="text"
+      maxlength="24"
+      placeholder="음식 이름 (예: 피자)"
+      required>
 
-  <input
-    id="emojiInput"
-    type="text"
-    maxlength="8"
-    placeholder="이모지 🍕"
-    aria-label="음식 이모지"
-  >
+    <input
+      id="emojiInput"
+      type="text"
+      maxlength="8"
+      placeholder="이모지 🍕">
 
-  <button id="addBtn" type="submit">
-    메뉴 추가
-  </button>
+    <button type="submit">
+      메뉴 추가
+    </button>
 
-</form>
+  </form>
 
-<p id="message" class="muted" aria-live="polite">
-  메뉴는 2개부터 12개까지 등록할 수 있어요.
-</p>
+  <p id="message" class="muted" aria-live="polite">
+    메뉴는 2개부터 12개까지 등록할 수 있어요.
+  </p>
 
-<div id="menuList">
-
-  <div class="menu-row">🍢 분식</div>
-  <div class="menu-row">🍗 치킨</div>
-  <div class="menu-row">🍲 국밥</div>
-
-</div>
+  <div id="menuList"></div>
 
 </section>
 
@@ -265,707 +324,586 @@ h2 {
 
 <section class="card">
 
-<div class="headrow">
+  <div class="headrow">
 
-  <h2>📜 당첨 기록</h2>
+    <h2>📜 당첨 기록</h2>
 
-  <button
-    id="clearHistory"
-    class="secondary"
-    type="button">
-    기록 삭제
-  </button>
+    <button id="clearHistory" class="secondary" type="button">
+      기록 삭제
+    </button>
 
-</div>
+  </div>
 
-<ol id="historyList">
-  <li>아직 당첨 기록이 없어요.</li>
-</ol>
+  <ol id="historyList"></ol>
 
 </section>
 
 </main>
 
 <script>
+(function () {
+  "use strict";
 
-(function() {
+  // =========================
+  // 1. 기본 데이터
+  // =========================
 
-"use strict";
+  const DEFAULTS = [
+    { name: "분식", emoji: "🍢" },
+    { name: "치킨", emoji: "🍗" },
+    { name: "국밥", emoji: "🍲" }
+  ];
 
-// ======================================
-// 1. 기본 메뉴
-// ======================================
+  const KEY = "dinner-roulette-v2";
+  const OLD_KEY = "dinner-roulette-v1";
 
-const DEFAULTS = [
-  { name: "분식", emoji: "🍢" },
-  { name: "치킨", emoji: "🍗" },
-  { name: "국밥", emoji: "🍲" }
-];
+  const COLORS = [
+    "#edb07c", "#f3d183", "#a8cda7",
+    "#9fc4e4", "#d4b1e0", "#f3b7ba",
+    "#a4d9cf", "#dfb88e", "#b5bfe2",
+    "#c6d78c", "#e6c1da", "#a8d3e0"
+  ];
 
-const KEY = "dinner-roulette-v2";
+  const el = id => document.getElementById(id);
 
-const OLD_KEY = "dinner-roulette-v1";
+  const canvas = el("wheel");
+  const ctx = canvas.getContext("2d");
 
-const COLORS = [
-  "#edb07c",
-  "#f3d183",
-  "#a8cda7",
-  "#9fc4e4",
-  "#d4b1e0",
-  "#f3b7ba",
-  "#a4d9cf",
-  "#dfb88e",
-  "#b5bfe2",
-  "#c6d78c",
-  "#e6c1da",
-  "#a8d3e0"
-];
+  let menus = DEFAULTS.map(m => ({ ...m }));
+  let history = [];
+  let angle = 0;
+  let spinning = false;
 
-// ======================================
-// 2. HTML 요소
-// ======================================
+  // =========================
+  // 2. 데이터 불러오기
+  // =========================
 
-const el = id => document.getElementById(id);
+  function validMenus(data) {
+    return (
+      Array.isArray(data) &&
+      data.length >= 2 &&
+      data.length <= 12 &&
+      data.every(m =>
+        m &&
+        typeof m.name === "string" &&
+        m.name.trim().length > 0 &&
+        m.name.length <= 24 &&
+        typeof m.emoji === "string"
+      ) &&
+      new Set(data.map(m => m.name)).size === data.length
+    );
+  }
 
-const canvas = el("wheel");
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
 
-const ctx = canvas.getContext("2d");
+      if (raw) {
+        const data = JSON.parse(raw);
 
-let menus = DEFAULTS.map(m => ({ ...m }));
-
-let history = [];
-
-let angle = 0;
-
-let spinning = false;
-
-// ======================================
-// 3. 저장 데이터 검사
-// ======================================
-
-function validMenus(a) {
-
-  return (
-    Array.isArray(a) &&
-    a.length >= 2 &&
-    a.length <= 12 &&
-
-    a.every(m =>
-      m &&
-      typeof m.name === "string" &&
-      m.name.trim().length > 0 &&
-      m.name.length <= 24 &&
-      typeof m.emoji === "string"
-    ) &&
-
-    new Set(a.map(m => m.name)).size === a.length
-  );
-
-}
-
-// ======================================
-// 4. 저장 데이터 불러오기
-// ======================================
-
-function load() {
-
-  try {
-
-    const raw = localStorage.getItem(KEY);
-
-    if (raw) {
-
-      const data = JSON.parse(raw);
-
-      if (validMenus(data.menus)) {
-        menus = data.menus;
-      }
-
-      if (Array.isArray(data.history)) {
-
-        history = data.history
-          .filter(h =>
-            h &&
-            typeof h.name === "string" &&
-            typeof h.time === "string"
-          )
-          .slice(0, 30);
-
-      }
-
-      return;
-    }
-
-    // 이전 버전 데이터 불러오기
-
-    const old = localStorage.getItem(OLD_KEY);
-
-    if (old) {
-
-      const data = JSON.parse(old);
-
-      if (Array.isArray(data.menus)) {
-
-        const converted = data.menus.map(name => ({
-          name,
-          emoji:
-            (data.emojis && data.emojis[name]) || "🍽️"
-        }));
-
-        if (validMenus(converted)) {
-          menus = converted;
+        if (validMenus(data.menus)) {
+          menus = data.menus;
         }
 
-      }
+        if (Array.isArray(data.history)) {
+          history = data.history
+            .filter(h =>
+              h &&
+              typeof h.name === "string" &&
+              typeof h.time === "string"
+            )
+            .slice(0, 30);
+        }
 
-      if (Array.isArray(data.history)) {
-
-        history = data.history
-          .map(h => ({
-            name: h.menu,
-            emoji: h.emoji || "🍽️",
-            time: h.time
-          }))
-          .filter(h =>
-            typeof h.name === "string" &&
-            typeof h.time === "string"
-          )
-          .slice(0, 30);
-
-      }
-
-    }
-
-  } catch (err) {
-
-    console.warn(
-      "저장된 데이터를 읽지 못했습니다.",
-      err
-    );
-
-  }
-
-}
-
-// ======================================
-// 5. 데이터 저장
-// ======================================
-
-function save() {
-
-  try {
-
-    localStorage.setItem(
-      KEY,
-      JSON.stringify({
-        menus,
-        history
-      })
-    );
-
-  } catch (err) {
-
-    el("message").textContent =
-      "변경은 적용됐지만 브라우저에 저장하지 못했습니다.";
-
-  }
-
-}
-
-// ======================================
-// 6. 룰렛 원판 그리기
-// ======================================
-
-function draw() {
-
-  if (!ctx) return;
-
-  const center = 300;
-
-  const radius = 285;
-
-  const step = 2 * Math.PI / menus.length;
-
-  ctx.clearRect(0, 0, 600, 600);
-
-  menus.forEach((menu, i) => {
-
-    const start =
-      angle + i * step - Math.PI / 2;
-
-    ctx.beginPath();
-
-    ctx.moveTo(center, center);
-
-    ctx.arc(
-      center,
-      center,
-      radius,
-      start,
-      start + step
-    );
-
-    ctx.closePath();
-
-    ctx.fillStyle = COLORS[i % COLORS.length];
-
-    ctx.fill();
-
-    ctx.strokeStyle = "#fff";
-
-    ctx.lineWidth = 4;
-
-    ctx.stroke();
-
-    // 음식 이름과 이모지
-
-    ctx.save();
-
-    ctx.translate(center, center);
-
-    ctx.rotate(start + step / 2);
-
-    ctx.textAlign = "right";
-
-    ctx.textBaseline = "middle";
-
-    ctx.fillStyle = "#302720";
-
-    ctx.font =
-      "bold " +
-      (menus.length > 8 ? 23 : 30) +
-      "px system-ui";
-
-    ctx.fillText(
-      (menu.emoji || "🍽️") + " " + menu.name,
-      radius - 18,
-      0,
-      radius - 55
-    );
-
-    ctx.restore();
-
-  });
-
-  // 룰렛 중앙 원
-
-  ctx.beginPath();
-
-  ctx.arc(
-    center,
-    center,
-    25,
-    0,
-    2 * Math.PI
-  );
-
-  ctx.fillStyle = "white";
-
-  ctx.fill();
-
-  ctx.strokeStyle = "#704d39";
-
-  ctx.lineWidth = 4;
-
-  ctx.stroke();
-
-}
-
-// ======================================
-// 7. 메뉴 목록 표시
-// ======================================
-
-function renderMenus() {
-
-  const list = el("menuList");
-
-  list.replaceChildren();
-
-  menus.forEach((menu, i) => {
-
-    const row = document.createElement("div");
-
-    row.className = "menu-row";
-
-    const label = document.createElement("span");
-
-    label.textContent =
-      (menu.emoji || "🍽️") + " " + menu.name;
-
-    const btn = document.createElement("button");
-
-    btn.type = "button";
-
-    btn.className = "delete";
-
-    btn.textContent = "삭제";
-
-    btn.disabled =
-      spinning || menus.length <= 2;
-
-    btn.addEventListener("click", () => {
-
-      if (spinning || menus.length <= 2) {
         return;
       }
 
-      menus.splice(i, 1);
+      // 이전 버전 저장 데이터도 유지
+      const old = localStorage.getItem(OLD_KEY);
 
-      save();
+      if (old) {
+        const data = JSON.parse(old);
 
-      renderMenus();
+        if (Array.isArray(data.menus)) {
+          const converted = data.menus.map(name => ({
+            name,
+            emoji: (data.emojis && data.emojis[name]) || "🍽️"
+          }));
 
-      draw();
+          if (validMenus(converted)) {
+            menus = converted;
+          }
+        }
 
+        if (Array.isArray(data.history)) {
+          history = data.history
+            .map(h => ({
+              name: h.menu,
+              emoji: h.emoji || "🍽️",
+              time: h.time
+            }))
+            .filter(h =>
+              typeof h.name === "string" &&
+              typeof h.time === "string"
+            )
+            .slice(0, 30);
+        }
+      }
+    } catch (error) {
+      console.warn("저장 데이터 불러오기 실패:", error);
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(
+        KEY,
+        JSON.stringify({ menus, history })
+      );
+    } catch (error) {
       el("message").textContent =
-        menu.name + " 메뉴를 삭제했습니다.";
+        "변경은 적용됐지만 브라우저에 저장하지 못했습니다.";
+    }
+  }
 
+  // =========================
+  // 3. 룰렛 그리기
+  // =========================
+
+  function draw() {
+    if (!ctx) return;
+
+    const center = 300;
+    const radius = 285;
+    const step = 2 * Math.PI / menus.length;
+
+    ctx.clearRect(0, 0, 600, 600);
+
+    menus.forEach((menu, i) => {
+      const start = angle + i * step - Math.PI / 2;
+
+      ctx.beginPath();
+      ctx.moveTo(center, center);
+      ctx.arc(center, center, radius, start, start + step);
+      ctx.closePath();
+
+      ctx.fillStyle = COLORS[i % COLORS.length];
+      ctx.fill();
+
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(center, center);
+      ctx.rotate(start + step / 2);
+
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#302720";
+
+      ctx.font =
+        "bold " + (menus.length > 8 ? 23 : 30) + "px system-ui";
+
+      ctx.fillText(
+        (menu.emoji || "🍽️") + " " + menu.name,
+        radius - 18,
+        0,
+        radius - 55
+      );
+
+      ctx.restore();
     });
 
-    row.append(label, btn);
+    ctx.beginPath();
+    ctx.arc(center, center, 25, 0, 2 * Math.PI);
+    ctx.fillStyle = "white";
+    ctx.fill();
 
-    list.append(row);
-
-  });
-
-}
-
-// ======================================
-// 8. 당첨 기록 표시
-// ======================================
-
-function renderHistory() {
-
-  const list = el("historyList");
-
-  list.replaceChildren();
-
-  if (!history.length) {
-
-    const li = document.createElement("li");
-
-    li.textContent =
-      "아직 당첨 기록이 없어요.";
-
-    list.append(li);
-
-    return;
-
+    ctx.strokeStyle = "#704d39";
+    ctx.lineWidth = 4;
+    ctx.stroke();
   }
 
-  history.forEach(h => {
+  // =========================
+  // 4. 메뉴 목록 및 추가
+  // =========================
 
-    const li = document.createElement("li");
+  function renderMenus() {
+    const list = el("menuList");
+    list.replaceChildren();
 
-    li.textContent =
-      (h.emoji || "🍽️") +
-      " " +
-      h.name +
-      " · " +
-      h.time;
+    menus.forEach((menu, i) => {
+      const row = document.createElement("div");
+      row.className = "menu-row";
 
-    list.append(li);
+      const label = document.createElement("span");
+      label.textContent =
+        (menu.emoji || "🍽️") + " " + menu.name;
 
-  });
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "delete";
+      btn.textContent = "삭제";
+      btn.disabled = spinning || menus.length <= 2;
 
-}
+      btn.addEventListener("click", () => {
+        if (spinning || menus.length <= 2) return;
 
-// ======================================
-// 9. 메뉴 추가
-// ======================================
+        menus.splice(i, 1);
+        save();
+        renderMenus();
+        draw();
 
-function addMenu(e) {
+        el("message").textContent =
+          menu.name + " 메뉴를 삭제했습니다.";
+      });
 
-  e.preventDefault();
-
-  if (spinning) {
-
-    el("message").textContent =
-      "룰렛이 멈춘 뒤 추가해 주세요.";
-
-    return;
-
+      row.append(label, btn);
+      list.append(row);
+    });
   }
 
-  const name =
-    el("menuInput").value.trim();
-
-  const emoji =
-    el("emojiInput").value.trim() || "🍽️";
-
-  if (!name) {
-
-    el("message").textContent =
-      "음식 이름을 입력해 주세요.";
-
-    return;
-
-  }
-
-  if (menus.length >= 12) {
-
-    el("message").textContent =
-      "메뉴는 최대 12개까지 추가할 수 있어요.";
-
-    return;
-
-  }
-
-  if (menus.some(m => m.name === name)) {
-
-    el("message").textContent =
-      "이미 등록된 메뉴입니다.";
-
-    return;
-
-  }
-
-  menus.push({
-    name,
-    emoji
-  });
-
-  el("menuInput").value = "";
-
-  el("emojiInput").value = "";
-
-  save();
-
-  renderMenus();
-
-  draw();
-
-  el("message").textContent =
-    emoji + " " + name + " 메뉴를 추가했습니다!";
-
-}
-
-// ======================================
-// 10. 효과음
-// ======================================
-
-function playSound() {
-
-  try {
-
-    const C =
-      window.AudioContext ||
-      window.webkitAudioContext;
-
-    if (!C) return;
-
-    const ac = new C();
-
-    const t = ac.currentTime;
-
-    [523.25, 659.25, 783.99].forEach(
-      (freq, i) => {
-
-        const o = ac.createOscillator();
-
-        const g = ac.createGain();
-
-        o.type = "sine";
-
-        o.frequency.value = freq;
-
-        g.gain.setValueAtTime(
-          0.0001,
-          t + i * 0.12
-        );
-
-        g.gain.exponentialRampToValueAtTime(
-          0.1,
-          t + i * 0.12 + 0.02
-        );
-
-        g.gain.exponentialRampToValueAtTime(
-          0.0001,
-          t + i * 0.12 + 0.2
-        );
-
-        o.connect(g).connect(ac.destination);
-
-        o.start(t + i * 0.12);
-
-        o.stop(t + i * 0.12 + 0.21);
-
-      }
-    );
-
-    setTimeout(() => {
-      ac.close().catch(() => {});
-    }, 1000);
-
-  } catch (err) {
-
-    console.warn(
-      "효과음을 재생할 수 없습니다.",
-      err
-    );
-
-  }
-
-}
-
-// ======================================
-// 11. 룰렛 회전
-// ======================================
-
-function spin() {
-
-  if (spinning || menus.length < 2) {
-    return;
-  }
-
-  spinning = true;
-
-  el("spinBtn").disabled = true;
-
-  el("result").textContent =
-    "🎡 룰렛 회전 중...";
-
-  renderMenus();
-
-  const n = menus.length;
-
-  const step = 2 * Math.PI / n;
-
-  const winner =
-    Math.floor(Math.random() * n);
-
-  const current =
-    ((angle % (2 * Math.PI)) +
-      2 * Math.PI) %
-    (2 * Math.PI);
-
-  const target =
-    ((-(winner + 0.5) * step) %
-      (2 * Math.PI) +
-      2 * Math.PI) %
-    (2 * Math.PI);
-
-  const delta =
-    ((target - current) %
-      (2 * Math.PI) +
-      2 * Math.PI) %
-    (2 * Math.PI);
-
-  const start = angle;
-
-  const end =
-    start + 6 * 2 * Math.PI + delta;
-
-  const startTime = performance.now();
-
-  const duration = 4200;
-
-  function frame(now) {
-
-    const p = Math.min(
-      1,
-      (now - startTime) / duration
-    );
-
-    angle =
-      start +
-      (end - start) *
-      (1 - Math.pow(1 - p, 4));
-
-    draw();
-
-    if (p < 1) {
-
-      requestAnimationFrame(frame);
-
+  function addMenu(event) {
+    event.preventDefault();
+
+    if (spinning) {
+      el("message").textContent =
+        "룰렛이 멈춘 뒤 추가해 주세요.";
       return;
-
     }
 
-    angle = target;
+    const name = el("menuInput").value.trim();
+    const emoji = el("emojiInput").value.trim() || "🍽️";
 
-    draw();
+    if (!name) {
+      el("message").textContent =
+        "음식 이름을 입력해 주세요.";
+      return;
+    }
 
-    spinning = false;
+    if (menus.length >= 12) {
+      el("message").textContent =
+        "메뉴는 최대 12개까지 추가할 수 있어요.";
+      return;
+    }
 
-    el("spinBtn").disabled = false;
+    if (menus.some(m => m.name === name)) {
+      el("message").textContent =
+        "이미 등록된 메뉴입니다.";
+      return;
+    }
 
-    const selected = menus[winner];
+    menus.push({ name, emoji });
 
-    el("result").textContent =
-      "🎉 오늘의 저녁은 " +
-      (selected.emoji || "🍽️") +
-      " " +
-      selected.name +
-      "!";
-
-    history.unshift({
-
-      name: selected.name,
-
-      emoji: selected.emoji,
-
-      time: new Date().toLocaleString("ko-KR")
-
-    });
-
-    history = history.slice(0, 30);
+    el("menuInput").value = "";
+    el("emojiInput").value = "";
 
     save();
+    renderMenus();
+    draw();
+
+    el("message").textContent =
+      emoji + " " + name + " 메뉴를 추가했습니다!";
+  }
+
+  // =========================
+  // 5. 당첨 기록
+  // =========================
+
+  function renderHistory() {
+    const list = el("historyList");
+    list.replaceChildren();
+
+    if (!history.length) {
+      const li = document.createElement("li");
+      li.textContent = "아직 당첨 기록이 없어요.";
+      list.append(li);
+      return;
+    }
+
+    history.forEach(h => {
+      const li = document.createElement("li");
+
+      li.textContent =
+        (h.emoji || "🍽️") +
+        " " + h.name +
+        " · " + h.time;
+
+      list.append(li);
+    });
+  }
+
+  // =========================
+  // 6. 효과음
+  // =========================
+
+  let audioCtx = null;
+  let rollingTimer = null;
+
+  function getAudio() {
+    try {
+      const AudioClass =
+        window.AudioContext || window.webkitAudioContext;
+
+      if (!AudioClass) return null;
+
+      if (!audioCtx) {
+        audioCtx = new AudioClass();
+      }
+
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+
+      return audioCtx;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function tone(freq, when, length, volume, type = "sine") {
+    const ac = getAudio();
+    if (!ac) return;
+
+    try {
+      const oscillator = ac.createOscillator();
+      const gain = ac.createGain();
+
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(freq, when);
+
+      gain.gain.setValueAtTime(0.0001, when);
+      gain.gain.exponentialRampToValueAtTime(
+        volume, when + 0.012
+      );
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001, when + length
+      );
+
+      oscillator.connect(gain);
+      gain.connect(ac.destination);
+
+      oscillator.start(when);
+      oscillator.stop(when + length + 0.02);
+    } catch (error) {
+      console.warn("소리 생성 실패:", error);
+    }
+  }
+
+  // 회전 중 띠리리 소리
+  function startRollingSound() {
+    stopRollingSound();
+
+    const ac = getAudio();
+    if (!ac) return;
+
+    let note = 0;
+
+    const melody = [
+      523.25, 659.25, 783.99,
+      987.77, 783.99, 659.25
+    ];
+
+    function tick() {
+      const t = ac.currentTime + 0.01;
+
+      tone(
+        melody[note % melody.length],
+        t,
+        0.115,
+        0.065,
+        "triangle"
+      );
+
+      note++;
+    }
+
+    tick();
+    rollingTimer = setInterval(tick, 145);
+  }
+
+  function stopRollingSound() {
+    if (rollingTimer !== null) {
+      clearInterval(rollingTimer);
+      rollingTimer = null;
+    }
+  }
+
+  // 정지 시 딩동 소리
+  function playFinishSound() {
+    const ac = getAudio();
+    if (!ac) return;
+
+    const t = ac.currentTime + 0.03;
+
+    tone(783.99, t, 0.32, 0.16);
+    tone(1046.5, t + 0.23, 0.48, 0.17);
+  }
+
+  // =========================
+  // 7. 룰렛 회전
+  // =========================
+
+  function spin() {
+    if (spinning || menus.length < 2) return;
+
+    spinning = true;
+    startRollingSound();
+
+    el("spinBtn").disabled = true;
+    el("result").textContent = "🎡 룰렛 회전 중...";
 
     renderMenus();
 
-    renderHistory();
+    const n = menus.length;
+    const step = 2 * Math.PI / n;
+    const winner = Math.floor(Math.random() * n);
 
-    playSound();
+    const current =
+      ((angle % (2 * Math.PI)) + 2 * Math.PI) %
+      (2 * Math.PI);
 
+    const target =
+      ((-(winner + 0.5) * step) % (2 * Math.PI) +
+        2 * Math.PI) %
+      (2 * Math.PI);
+
+    const delta =
+      ((target - current) % (2 * Math.PI) +
+        2 * Math.PI) %
+      (2 * Math.PI);
+
+    const start = angle;
+    const end = start + 6 * 2 * Math.PI + delta;
+
+    const startTime = performance.now();
+    const duration = 4200;
+
+    function frame(now) {
+      const p = Math.min(1, (now - startTime) / duration);
+
+      angle =
+        start +
+        (end - start) * (1 - Math.pow(1 - p, 4));
+
+      draw();
+
+      if (p < 1) {
+        requestAnimationFrame(frame);
+        return;
+      }
+
+      angle = target;
+      draw();
+
+      spinning = false;
+      el("spinBtn").disabled = false;
+
+      const selected = menus[winner];
+
+      el("result").textContent =
+        "🎉 오늘의 저녁은 " +
+        (selected.emoji || "🍽️") +
+        " " + selected.name + "!";
+
+      history.unshift({
+        name: selected.name,
+        emoji: selected.emoji,
+        time: new Date().toLocaleString("ko-KR")
+      });
+
+      history = history.slice(0, 30);
+
+      save();
+      renderMenus();
+      renderHistory();
+
+      stopRollingSound();
+      playFinishSound();
+    }
+
+    requestAnimationFrame(frame);
   }
 
-  requestAnimationFrame(frame);
+  // =========================
+  // 8. 1/N 계산기
+  // =========================
 
-}
+  function calculateSplit() {
+    const totalText = el("totalAmount").value.trim();
+    const peopleText = el("peopleCount").value.trim();
+    const output = el("calcResult");
 
-// ======================================
-// 12. 버튼 이벤트 연결
-// ======================================
+    if (!totalText || !peopleText) {
+      output.textContent =
+        "금액과 인원을 모두 입력해 주세요.";
+      return;
+    }
 
-load();
+    const total = Number(totalText);
+    const people = Number(peopleText);
 
-el("menuForm").addEventListener(
-  "submit",
-  addMenu
-);
+    if (
+      !Number.isSafeInteger(total) ||
+      total < 0 ||
+      total > 1000000000000 ||
+      !Number.isSafeInteger(people) ||
+      people < 1 ||
+      people > 1000000
+    ) {
+      output.textContent =
+        "금액은 0~1조 원, 인원은 1~100만 명 사이의 정수로 입력해 주세요.";
+      return;
+    }
 
-el("spinBtn").addEventListener(
-  "click",
-  spin
-);
+    const each = Math.ceil(total / people);
+    const extra = each * people - total;
 
-el("clearHistory").addEventListener(
-  "click",
-  () => {
+    output.textContent =
+      "1인당 " +
+      each.toLocaleString("ko-KR") +
+      "원" +
+      (extra
+        ? " (총 " +
+          extra.toLocaleString("ko-KR") +
+          "원 초과)"
+        : "");
+  }
 
+  // =========================
+  // 9. 이벤트 연결
+  // =========================
+
+  load();
+
+  el("menuForm").addEventListener("submit", addMenu);
+
+  el("spinBtn").addEventListener("click", spin);
+
+  el("calcBtn").addEventListener("click", calculateSplit);
+
+  ["totalAmount", "peopleCount"].forEach(id => {
+    el(id).addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        calculateSplit();
+      }
+    });
+  });
+
+  el("clearHistory").addEventListener("click", () => {
     history = [];
-
     save();
-
     renderHistory();
+  });
 
-  }
-);
-
-// ======================================
-// 13. 최초 화면 표시
-// ======================================
-
-renderMenus();
-
-renderHistory();
-
-draw();
+  // 최초 화면 표시
+  renderMenus();
+  renderHistory();
+  draw();
 
 })();
-
 </script>
 
 </body>
